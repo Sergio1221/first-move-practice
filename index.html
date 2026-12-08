@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ed">
+  <meta name="description" content="Первый ход — каталог шахматных наборов, досок и часов.">
+  <title>Первый ход — шахматный магазин</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a href="#home" class="brand" aria-label="Первый ход, главная"><span aria-hidden="true">♞</span> Первый ход</a>
+      <nav aria-label="Основное меню">
+        <a href="#catalog" data-nav="catalog">Каталог</a>
+        <a href="#help" data-nav="help">Подбор</a>
+      </nav>
+      <a class="cart-link" href="#cart" data-nav="cart">Корзина <span id="cart-count">0</span></a>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1"></main>
+  <div id="status" class="visually-hidden" role="status" aria-live="polite"></div>
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <div><a href="#home" class="brand"><span aria-hidden="true">♞</span> Первый ход</a><p>Учебный прототип. Все операции демонстрационные.</p></div>
+      <nav aria-label="Дополнительные ссылки"><a href="#delivery">Получение и оплата</a><a href="#staff">Магазин</a></nav>
+    </div>
+  </footer>
+  <noscript><div class="wrap">Для работы интерактивного прототипа включите JavaScript в браузере.</div></noscript>
+</body>
+</html>
