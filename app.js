@@ -19,12 +19,22 @@ function writeData(key, value) {
   catch { /* The demo can still be used with browser storage disabled. */ }
 }
 
+function validRecords(value, validate) {
+  return Array.isArray(value) ? value.filter(record => record && validate(record)) : [];
+}
+
+function loadOrders(fallback = []) {
+  return validRecords(readData(storage.orders, fallback), order => /^ПХ-\d{3,12}$/.test(order.id) && Number.isSafeInteger(order.amount) && order.amount >= 0 && orderStatuses.includes(order.status) && Array.isArray(order.lines) && order.lines.every(line => line && typeof line.name === "string" && Number.isInteger(line.quantity)));
+}
+
+function loadLeads(fallback = []) {
+  return validRecords(readData(storage.leads, fallback), lead => /^З-\d{3,12}$/.test(lead.id) && typeof lead.purpose === "string" && typeof lead.budget === "string");
+}
+
 const storedCart = readData(storage.cart, {});
 let cart = Object.fromEntries(Object.entries(storedCart).filter(([id, count]) => productMap.has(id) && Number.isInteger(count) && count > 0 && count <= 9));
-let orders = readData(storage.orders, []);
-let leads = readData(storage.leads, []);
-if (!Array.isArray(orders)) orders = [];
-if (!Array.isArray(leads)) leads = [];
+let orders = loadOrders();
+let leads = loadLeads();
 let staffSignedIn = false;
 let lastOrder = null;
 
@@ -176,6 +186,11 @@ function render(focus = true) {
   if (focus) { headline.tabIndex = -1; headline.focus(); window.scrollTo(0, 0); }
 }
 
+function nextId(prefix, records) {
+  const max = records.reduce((latest, record) => Math.max(latest, Number(record.id.split("-").at(-1))), 0);
+  return `${prefix}-${String(max + 1).padStart(3, "0")}`;
+}
+
 function refreshCart(id, delta) {
   render(false);
   const controls = [...main.querySelectorAll("[data-adjust]")].filter(button => button.dataset.adjust === id);
@@ -236,7 +251,8 @@ document.addEventListener("submit", event => {
   if (form.id === "lead-form") {
     event.preventDefault();
     const data = new FormData(form);
-    const id = `З-${String(leads.length + 1).padStart(3, "0")}`;
+    leads = loadLeads(leads);
+    const id = nextId("З", leads);
     leads = [{ id, purpose: data.get("purpose"), budget: data.get("budget") }, ...leads];
     writeData(storage.leads, leads);
     form.reset();
@@ -246,7 +262,8 @@ document.addEventListener("submit", event => {
     event.preventDefault();
     if (!items().length || !validateCheckout(form)) return;
     const fee = refreshDelivery(form);
-    lastOrder = { id: `ПХ-${String(orders.length + 1).padStart(3, "0")}`, lines: items().map(({ product, quantity }) => ({ name: product.name, quantity })), amount: subtotal() + fee, payment: form.elements.payment.value, delivery: form.elements.delivery.value, status: "Новый" };
+    orders = loadOrders(orders);
+    lastOrder = { id: nextId("ПХ", orders), lines: items().map(({ product, quantity }) => ({ name: product.name, quantity })), amount: subtotal() + fee, payment: form.elements.payment.value, delivery: form.elements.delivery.value, status: "Новый" };
     orders = [lastOrder, ...orders];
     writeData(storage.orders, orders);
     cart = {};
@@ -257,4 +274,10 @@ document.addEventListener("submit", event => {
 });
 
 window.addEventListener("hashchange", () => render());
+window.addEventListener("storage", event => {
+  const atStaff = location.hash === "#staff";
+  if (event.key === storage.orders) orders = loadOrders();
+  if (event.key === storage.leads) leads = loadLeads();
+  if (atStaff && staffSignedIn && [storage.orders, storage.leads].includes(event.key)) render(false);
+});
 render(false);
