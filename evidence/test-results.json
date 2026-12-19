@@ -1,0 +1,55 @@
+{
+  "total": 12,
+  "passed": 12,
+  "elapsedSeconds": 3.334,
+  "cases": [
+    {
+      "name": "test_access_control_and_status_update",
+      "passed": true
+    },
+    {
+      "name": "test_cart_isolation_and_remove",
+      "passed": true
+    },
+    {
+      "name": "test_checkout_and_payment_are_saved_once",
+      "passed": true
+    },
+    {
+      "name": "test_concurrent_checkout_creates_one_order",
+      "passed": true
+    },
+    {
+      "name": "test_declined_test_payment_keeps_unpaid_order",
+      "passed": true
+    },
+    {
+      "name": "test_invalid_order_keeps_cart",
+      "passed": true
+    },
+    {
+      "name": "test_invalid_quantity_and_missing_product",
+      "passed": true
+    },
+    {
+      "name": "test_order_and_session_survive_restart",
+      "passed": true
+    },
+    {
+      "name": "test_pickup_payment_is_pending",
+      "passed": true
+    },
+    {
+      "name": "test_request_saves_contact_and_product",
+      "passed": true
+    },
+    {
+      "name": "test_static_and_catalog",
+      "passed": true
+    },
+    {
+      "name": "test_static_content_types",
+      "passed": true
+    }
+  ]
+}

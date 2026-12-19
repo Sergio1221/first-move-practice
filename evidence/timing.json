@@ -1,0 +1,9 @@
+{
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "platform": "Linux",
+  "samples": 30,
+  "medianMs": 1.225,
+  "p95Ms": 1.453,
+  "maxMs": 1.48
+}

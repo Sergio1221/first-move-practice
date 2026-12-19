@@ -1,0 +1,181 @@
+{
+  "catalog": {
+    "method": "GET",
+    "path": "/api/state",
+    "status": 200,
+    "productCount": 7,
+    "selectedProduct": {
+      "featured": true,
+      "spec": "Дерево · 40 × 40 см",
+      "image": "assets/classic.jpg",
+      "imageAlt": "Светлые и тёмные деревянные фигуры на доске из ореха и клёна",
+      "description": "Складной деревянный комплект для домашних партий. Внутри доски есть место для хранения фигур.",
+      "details": [
+        "Доска и 32 фигуры",
+        "Складная доска 40 × 40 см",
+        "Фигуры с мягкими основаниями"
+      ],
+      "credit": {
+        "author": "Wilfredor",
+        "source": "https://commons.wikimedia.org/wiki/File:Staunton_chess_set_on_a_walnut_and_maple_board.jpg",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "id": "classic-40",
+      "category": "sets",
+      "name": "Классика 40",
+      "price": 4690
+    }
+  },
+  "cart": {
+    "method": "PUT",
+    "path": "/api/cart/classic-40",
+    "status": 200,
+    "body": {
+      "cart": {
+        "classic-40": 2
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/requests",
+    "status": 201,
+    "body": {
+      "request": {
+        "id": "З-001",
+        "purpose": "Первый набор",
+        "budget": "3 000–5 000 ₽",
+        "productId": "classic-40"
+      }
+    }
+  },
+  "order": {
+    "method": "POST",
+    "path": "/api/orders",
+    "status": 201,
+    "body": {
+      "order": {
+        "id": "ПХ-001",
+        "number": 1,
+        "status": "Новый",
+        "delivery": "courier",
+        "amount": 9730,
+        "subtotal": 9380,
+        "deliveryFee": 350,
+        "payment": "test",
+        "paymentStatus": "demo_paid",
+        "createdAt": "2026-12-19 00:18:47",
+        "lines": [
+          {
+            "product_id": "classic-40",
+            "name": "Классика 40",
+            "unit_price": 4690,
+            "quantity": 2
+          }
+        ]
+      }
+    }
+  },
+  "guard": {
+    "method": "GET",
+    "path": "/api/admin/dashboard",
+    "status": 401,
+    "body": {
+      "error": "Войдите как администратор."
+    }
+  },
+  "status": {
+    "method": "PATCH",
+    "path": "/api/admin/orders/1",
+    "status": 200,
+    "body": {
+      "order": {
+        "id": "ПХ-001",
+        "number": 1,
+        "status": "Собран",
+        "delivery": "courier",
+        "amount": 9730,
+        "subtotal": 9380,
+        "deliveryFee": 350,
+        "payment": "test",
+        "paymentStatus": "demo_paid",
+        "createdAt": "2026-12-19 00:18:47",
+        "lines": [
+          {
+            "product_id": "classic-40",
+            "name": "Классика 40",
+            "unit_price": 4690,
+            "quantity": 2
+          }
+        ]
+      }
+    }
+  },
+  "dashboard": {
+    "method": "GET",
+    "path": "/api/admin/dashboard",
+    "status": 200,
+    "body": {
+      "orders": [
+        {
+          "id": "ПХ-001",
+          "number": 1,
+          "status": "Собран",
+          "delivery": "courier",
+          "amount": 9730,
+          "subtotal": 9380,
+          "deliveryFee": 350,
+          "payment": "test",
+          "paymentStatus": "demo_paid",
+          "createdAt": "2026-12-19 00:18:47",
+          "lines": [
+            {
+              "product_id": "classic-40",
+              "name": "Классика 40",
+              "unit_price": 4690,
+              "quantity": 2
+            }
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "id": "З-001",
+          "purpose": "Первый набор",
+          "budget": "3 000–5 000 ₽",
+          "product": "Классика 40"
+        }
+      ]
+    }
+  },
+  "paymentDeclined": {
+    "method": "POST",
+    "path": "/api/orders",
+    "paymentChoice": "test_declined",
+    "status": 201,
+    "body": {
+      "order": {
+        "id": "ПХ-001",
+        "number": 1,
+        "status": "Новый",
+        "delivery": "courier",
+        "amount": 9730,
+        "subtotal": 9380,
+        "deliveryFee": 350,
+        "payment": "test",
+        "paymentStatus": "demo_declined",
+        "createdAt": "2026-12-19 15:35:29",
+        "lines": [
+          {
+            "product_id": "classic-40",
+            "name": "Классика 40",
+            "unit_price": 4690,
+            "quantity": 2
+          }
+        ]
+      }
+    },
+    "verifiedInAdminDashboard": true
+  }
+}
