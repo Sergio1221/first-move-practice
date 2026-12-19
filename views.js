@@ -11,7 +11,7 @@ function escapeText(value) {
   return String(value).replace(/[&<>"']/g, character => htmlEntities[character]);
 }
 
-// Экранные функции возвращают HTML. Корзину и журнал меняет app.js.
+// Экранные функции возвращают HTML. Данные и действия поступают из API.
 function photo(image, glyph, alt = "", variant = "") {
   return `
     <div class="photo ${variant}">
@@ -71,7 +71,7 @@ function homeView() {
 }
 
 function catalogView(category) {
-  const active = Object.hasOwn(categories, category) ? category : "";
+  const active = Object.prototype.hasOwnProperty.call(categories, category) ? category : "";
   const visibleProducts = active ? products.filter(product => product.category === active) : products;
   const filters = Object.entries(categories).map(([id, item]) => `
     <a href="#catalog/${id}" ${id === active ? 'aria-current="page"' : ""}>${item.name}</a>`).join("");
@@ -106,6 +106,7 @@ function productView(product) {
           <p class="large-price">${price(product.price)}</p>
           <button class="button" data-add="${id}">В корзину</button>
           <a class="text-action" href="#cart">Открыть корзину</a>
+          <a class="text-action" href="#help/${id}">Заявка на подбор</a>
           <p id="action-note" class="notice"></p>
         </div>
       </div>
@@ -147,6 +148,7 @@ function cartView(lines, amount, limit) {
   return `
     <section class="page">
       <h1>Корзина</h1>
+      <p class="notice" id="action-note"></p>
       <div class="columns">
         <div class="order-list">${lines.map(line => cartItemView(line, limit)).join("")}</div>
         <aside class="box summary">
@@ -167,7 +169,7 @@ function checkoutView(amount, courierFee) {
       <div class="columns">
         <form class="box form" id="checkout-form" autocomplete="off">
           <h2>Контакты</h2>
-          <p class="muted">Для проверки используйте вымышленные данные. Контакты не сохраняются.</p>
+          <p class="muted">Для демонстрации используйте вымышленные контакты. Заказ хранится в локальной базе.</p>
           <label>Имя<input name="name" required minlength="2" maxlength="60" placeholder="Иван"></label>
           <label>Телефон<input name="phone" required type="tel" inputmode="tel" maxlength="24" placeholder="+7 900 000-00-00"></label>
           <fieldset>
@@ -180,8 +182,10 @@ function checkoutView(amount, courierFee) {
             <legend>Демонстрационная оплата</legend>
             <label class="choice"><input type="radio" name="payment" value="arrival" checked> При получении</label>
             <label class="choice"><input type="radio" name="payment" value="test"> Тестовая онлайн-оплата</label>
+            <label class="choice"><input type="radio" name="payment" value="test_declined"> Тестовая онлайн-оплата с отказом</label>
           </fieldset>
           <button class="button" type="submit">Подтвердить демозаказ</button>
+          <p class="notice" id="action-note"></p>
         </form>
         <aside class="box summary">
           <h2>Сумма заказа</h2>
@@ -193,13 +197,26 @@ function checkoutView(amount, courierFee) {
     </section>`;
 }
 
+const PAYMENT_TEXT = {
+  pending: {
+    customer: "Выбрана оплата при получении.",
+    staff: "При получении"
+  },
+  demo_paid: {
+    customer: "Тестовая оплата отмечена в журнале. Списания не было.",
+    staff: "Тестовая оплата выполнена"
+  },
+  demo_declined: {
+    customer: "Тестовая оплата отклонена. Заказ сохранён и остаётся неоплаченным.",
+    staff: "Тестовая оплата отклонена. Заказ не оплачен."
+  }
+};
+
 function confirmationView(order) {
   const heading = order ? "Демозаказ оформлен" : "Оформление завершено";
-  const paymentNote = order?.payment === "test"
-    ? "Тестовая оплата отмечена в журнале. Списания не было."
-    : "Выбрана оплата при получении.";
+  const paymentNote = PAYMENT_TEXT[order?.paymentStatus]?.customer;
   const details = order ? `
-    <p class="eyebrow">Заказ ${order.id}</p>
+    <p class="eyebrow">Заказ ${escapeText(order.id)}</p>
     <p>К оплате по сценарию: <strong>${price(order.amount)}</strong>.</p>
     <p>${paymentNote}</p>` : "";
 
@@ -213,7 +230,11 @@ function confirmationView(order) {
     </section>`;
 }
 
-function helpView() {
+function helpView(productId) {
+  const productOptions = products.map(({ id, name }) =>
+    `<option value="${id}" ${id === productId ? "selected" : ""}>${escapeText(name)}</option>`
+  ).join("");
+  const options = choices => choices.map(choice => `<option>${escapeText(choice)}</option>`).join("");
   return `
     <section class="page narrow">
       <h1>Помощь с выбором</h1>
@@ -223,17 +244,19 @@ function helpView() {
         <label>Что подбираете
           <select name="purpose" required>
             <option value="">Выберите вариант</option>
-            <option>Первый набор</option>
-            <option>Комплект в подарок</option>
-            <option>Инвентарь для клуба</option>
+            ${options(rules.purposes)}
           </select>
         </label>
         <label>Предпочтительный бюджет
           <select name="budget" required>
             <option value="">Выберите диапазон</option>
-            <option>До 3 000 ₽</option>
-            <option>3 000–5 000 ₽</option>
-            <option>От 5 000 ₽</option>
+            ${options(rules.budgets)}
+          </select>
+        </label>
+        <label>Товар из каталога
+          <select name="productId">
+            <option value="">Пока не выбран</option>
+            ${productOptions}
           </select>
         </label>
         <label>Тестовая почта<input type="email" name="email" placeholder="demo@example.com" maxlength="100" required></label>
@@ -251,7 +274,7 @@ function deliveryView(courierFee) {
         <h2>Самовывоз</h2>
         <p>В учебном сценарии доступен бесплатный самовывоз в Новосибирске.</p>
         <h2>Курьер</h2>
-        <p>Стоимость в прототипе составляет ${price(courierFee)}. Она добавляется к заказу при выборе курьера.</p>
+        <p>Стоимость доставки составляет ${price(courierFee)}. Она добавляется к заказу при выборе курьера.</p>
         <h2>Оплата</h2>
         <p>Можно выбрать оплату при получении или показать тестовую онлайн-операцию. Оплата моделируется, реквизиты карты не запрашиваются.</p>
         <a href="#catalog" class="button">К каталогу</a>
@@ -270,27 +293,32 @@ function orderRowView(order, orderStatuses) {
       <div><strong>${orderId}</strong><p>${escapeText(lineSummary)}</p></div>
       <div>
         <strong>${price(order.amount)}</strong>
-        <p>${order.payment === "test" ? "Тестовая оплата" : "При получении"}</p>
+        <p>${PAYMENT_TEXT[order.paymentStatus]?.staff}</p>
       </div>
       <label>Статус
-        <select data-order="${orderId}" aria-label="Статус заказа ${orderId}">${statusOptions}</select>
+        <select data-order="${order.number}" aria-label="Статус заказа ${orderId}">${statusOptions}</select>
       </label>
     </article>`;
 }
 
-function staffView(signedIn, orders, leads, orderStatuses) {
+function staffView(signedIn, orders, leads, orderStatuses, demoLogin) {
   if (!signedIn) return `
     <section class="page narrow">
       <h1>Журнал магазина</h1>
-      <div class="box">
-        <p>Откройте деморежим, чтобы посмотреть оформленные в этом браузере заказы и заявки.</p>
-        <button class="button" id="staff-signin">Войти в деморежим</button>
-      </div>
+      <form class="box form" id="staff-form">
+        <h2>Вход администратора</h2>
+        ${demoLogin ? "<p class='muted'>Локальный демодоступ — admin / first-move-demo.</p>" : ""}
+        <label>Логин<input name="username" autocomplete="username" required maxlength="60"></label>
+        <label>Пароль<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
+        <button class="button" type="submit">Войти</button>
+        <p class="notice" id="action-note"></p>
+      </form>
     </section>`;
 
   const orderRows = orders.map(order => orderRowView(order, orderStatuses)).join("");
   const leadRows = leads.map(lead => `
-    <li>${escapeText(lead.id)} · ${escapeText(lead.purpose)} · ${escapeText(lead.budget)}</li>`).join("");
+    <li>${escapeText(lead.id)} · ${escapeText(lead.purpose)} · ${escapeText(lead.budget)}
+      ${lead.product ? " · " + escapeText(lead.product) : ""}</li>`).join("");
 
   return `
     <section class="page">
@@ -298,6 +326,7 @@ function staffView(signedIn, orders, leads, orderStatuses) {
         <h1>Журнал магазина</h1>
         <button class="small outline" id="staff-signout">Выйти</button>
       </div>
+      <p class="notice" id="action-note"></p>
       <section class="box admin">
         <h2>Заказы</h2>
         ${orderRows || "<p>Пока заказов нет.</p>"}
